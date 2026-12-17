@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+{% block title %}Resume Analyzer — SkillSet AI{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1 class="page-title">Resume Analyzer</h1>
+    <p class="page-subtitle">Upload a PDF resume (max 5 MB) for instant skill extraction and feedback.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Upload PDF Resume</h6>
+      <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+          <input type="file" name="resume_file" class="form-control" accept=".pdf" required />
+          <div class="form-text">Only PDF files up to 5 MB are supported.</div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-cloud-upload me-1"></i> Upload & Analyze
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Analysis History</h6>
+      {% if analyses %}
+        {% for a in analyses %}
+          <div class="p-3 rounded-3 border mb-3 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold small"><i class="bi bi-file-pdf text-danger me-1"></i>{{ a.filename }}</div>
+              <span class="badge bg-primary fs-6">{{ a.score }}/100</span>
+            </div>
+            <div class="small mb-2">
+              <strong>Detected Skills:</strong> {{ a.extracted_skills }}
+            </div>
+            <div class="row g-2 small">
+              <div class="col-md-6">
+                <div class="fw-semibold text-success mb-1">Strengths</div>
+                <ul class="mb-0 ps-3">
+                  {% for s in a.strengths.split('|') if s %}<li>{{ s }}</li>{% endfor %}
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <div class="fw-semibold text-warning-emphasis mb-1">Improvements</div>
+                <ul class="mb-0 ps-3">
+                  {% for imp in a.improvements.split('|') if imp %}<li>{{ imp }}</li>{% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted mb-0">No resumes analyzed yet. Upload your PDF resume to get feedback.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+﻿{% extends "base.html" %}
+{% block title %}Insights — SkillSet AI{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1 class="page-title">Career Insights</h1>
+    <p class="page-subtitle">Visual analytics of your skills, learning tasks, and resume scores.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Skill Development Chart</h6>
+      <div style="height: 260px;"><canvas id="insightsSkillChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Task Completion Status</h6>
+      <div style="height: 260px;"><canvas id="taskPieChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Resume Score Trend</h6>
+      <div style="height: 220px;"><canvas id="resumeTrendChart"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  renderSkillBarChart(
+    "insightsSkillChart",
+    {{ skill_labels | tojson }},
+    {{ skill_values | tojson }}
+  );
+
+  new Chart(document.getElementById("taskPieChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Completed", "Pending"],
+      datasets: [{
+        data: [{{ completed_tasks }}, {{ pending_tasks }}],
+        backgroundColor: ["#0d9488", "#e2e8f0"],
+        borderWidth: 0
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  new Chart(document.getElementById("resumeTrendChart"), {
+    type: "line",
+    data: {
+      labels: {{ resume_labels | tojson }},
+      datasets: [{
+        label: "Resume Score",
+        data: {{ resume_scores | tojson }},
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37, 99, 235, 0.1)",
+        fill: true,
+        tension: 0.35
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true, max: 100 } }
+    }
+  });
+</script>
+{% endblock %}

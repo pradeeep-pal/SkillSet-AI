@@ -1,0 +1,92 @@
+﻿{% extends "base.html" %}
+{% block title %}Learning Roadmap — SkillSet AI{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1 class="page-title">Learning Roadmap</h1>
+    <p class="page-subtitle">Daily & weekly tasks tailored for <strong>{{ target_role }}</strong>.</p>
+  </div>
+  <form method="POST">
+    <input type="hidden" name="action" value="generate_ai" />
+    <button type="submit" class="btn btn-primary btn-sm">
+      <i class="bi bi-stars me-1"></i> Generate AI Roadmap
+    </button>
+  </form>
+</div>
+
+<div class="saas-card mb-4">
+  <div class="d-flex justify-content-between small fw-semibold mb-1">
+    <span>Overall Completion ({{ completed }}/{{ total }} tasks)</span>
+    <span>{{ progress_pct }}%</span>
+  </div>
+  <div class="progress" style="height: 10px;"><div class="progress-bar" style="width: {{ progress_pct }}%"></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Add Custom Task</h6>
+      <form method="POST">
+        <input type="hidden" name="action" value="add_task" />
+        <div class="mb-2">
+          <input type="text" name="title" class="form-control" placeholder="Task title..." required />
+        </div>
+        <div class="mb-2">
+          <textarea name="description" class="form-control" rows="2" placeholder="Short description"></textarea>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <select name="frequency" class="form-select form-select-sm">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <input type="text" name="skill_tag" class="form-control form-control-sm" placeholder="Tag (e.g. SQL)" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm w-100">Add Task</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="saas-card">
+      <h6 class="fw-bold mb-3">Your Tasks</h6>
+      {% if tasks %}
+        <div class="d-flex flex-column gap-2">
+          {% for task in tasks %}
+            <div class="p-3 rounded-3 border d-flex justify-content-between align-items-start {% if task.is_completed %}bg-light{% endif %}">
+              <div class="d-flex gap-3">
+                <form method="POST" action="{{ url_for('main.toggle_task', task_id=task.id) }}">
+                  <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent fs-5 text-primary">
+                    {% if task.is_completed %}<i class="bi bi-check-square-fill"></i>{% else %}<i class="bi bi-square"></i>{% endif %}
+                  </button>
+                </form>
+                <div>
+                  <div class="fw-semibold small {% if task.is_completed %}text-decoration-line-through text-muted{% endif %}">
+                    {{ task.title }}
+                  </div>
+                  {% if task.description %}
+                    <div class="text-muted" style="font-size: 0.78rem;">{{ task.description }}</div>
+                  {% endif %}
+                  <div class="mt-1 d-flex gap-1">
+                    <span class="badge bg-primary-subtle text-primary">{{ task.frequency }}</span>
+                    <span class="badge bg-light text-muted border">{{ task.skill_tag }}</span>
+                  </div>
+                </div>
+              </div>
+              <form method="POST" action="{{ url_for('main.delete_task', task_id=task.id) }}">
+                <button type="submit" class="btn btn-sm p-0 text-danger border-0 bg-transparent"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No tasks yet. Click <strong>Generate AI Roadmap</strong> or add one manually.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
