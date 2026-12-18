@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -141,13 +141,13 @@
   <div class="app-wrapper">
     <!-- Sidebar -->
     <aside class="sidebar">
-      <a href="{{ url_for('dashboard') }}" class="brand">
+      <a href="{{ url_for('main.dashboard') }}" class="brand">
         <span class="brand-icon"><i class="bi bi-cpu"></i></span>
         <span>SkillSet-AI</span>
       </a>
 
       <nav class="d-flex flex-column mb-4">
-        <a href="{{ url_for('dashboard') }}" class="nav-link-custom {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <a href="{{ url_for('main.dashboard') }}" class="nav-link-custom {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
           <i class="bi bi-grid-1x2"></i> Dashboard
         </a>
         <a href="{{ url_for('career_advisor') }}" class="nav-link-custom {% if request.endpoint == 'career_advisor' %}active{% endif %}">
