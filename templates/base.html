@@ -150,19 +150,19 @@
         <a href="{{ url_for('main.dashboard') }}" class="nav-link-custom {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
           <i class="bi bi-grid-1x2"></i> Dashboard
         </a>
-        <a href="{{ url_for('career_advisor') }}" class="nav-link-custom {% if request.endpoint == 'career_advisor' %}active{% endif %}">
+        <a href="{{ url_for('main.advisor') }}" class="nav-link-custom {% if request.endpoint == 'main.advisor' %}active{% endif %}">
           <i class="bi bi-chat-dots"></i> AI Career Advisor
         </a>
-        <a href="{{ url_for('resume_analyzer') }}" class="nav-link-custom {% if request.endpoint == 'resume_analyzer' %}active{% endif %}">
+        <a href="{{ url_for('main.resume') }}" class="nav-link-custom {% if request.endpoint == 'main.resume' %}active{% endif %}">
           <i class="bi bi-file-earmark-text"></i> Resume Analyzer
         </a>
-        <a href="{{ url_for('skill_gap') }}" class="nav-link-custom {% if request.endpoint == 'skill_gap' %}active{% endif %}">
+        <a href="{{ url_for('main.skill_gap') }}" class="nav-link-custom {% if request.endpoint == 'main.skill_gap' %}active{% endif %}">
           <i class="bi bi-bar-chart-line"></i> Skill Gap
         </a>
-        <a href="{{ url_for('roadmap') }}" class="nav-link-custom {% if request.endpoint == 'roadmap' %}active{% endif %}">
+        <a href="{{ url_for('main.roadmap') }}" class="nav-link-custom {% if request.endpoint == 'main.roadmap' %}active{% endif %}">
           <i class="bi bi-signpost-split"></i> Roadmap
         </a>
-        <a href="{{ url_for('profile') }}" class="nav-link-custom {% if request.endpoint == 'profile' %}active{% endif %}">
+        <a href="{{ url_for('main.profile') }}" class="nav-link-custom {% if request.endpoint == 'main.profile' %}active{% endif %}">
           <i class="bi bi-person-circle"></i> Profile
         </a>
       </nav>
@@ -177,7 +177,7 @@
           <span>Upgrade to Pro — ₹99/mo</span>
         </button>
 
-        <a href="{{ url_for('logout') }}" class="nav-link-custom text-danger justify-content-center">
+        <a href="{{ url_for('main.logout') }}" class="nav-link-custom text-danger justify-content-center">
           <i class="bi bi-box-arrow-right"></i> Logout
         </a>
       </div>
