@@ -1,105 +1,71 @@
-﻿{% extends "base.html" %}
-{% block title %}Profile & Skills — SkillSet AI{% endblock %}
+{% extends "base.html" %}
+{% block title %}Profile — SkillSet AI{% endblock %}
+{% block page_title %}Profile &amp; Settings{% endblock %}
 
 {% block content %}
-<div class="topbar">
-  <div>
-    <h1 class="page-title">Profile & Skills</h1>
-    <p class="page-subtitle">Keep your education, target role, and technical skills up to date.</p>
-  </div>
-</div>
-
 <div class="row g-4">
-  <div class="col-12 col-lg-6">
-    <div class="saas-card">
-      <h6 class="fw-bold mb-3">Personal & Career Details</h6>
-      <form method="POST">
-        <input type="hidden" name="action" value="update_profile" />
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Full Name</label>
-          <input type="text" name="full_name" class="form-control" value="{{ profile.full_name }}" required />
+  <!-- Profile Summary Card -->
+  <div class="col-lg-4">
+    <div class="glass-card p-4 text-center h-100">
+      <div class="brand-icon mx-auto mb-3" style="width: 80px; height: 80px; min-width: 80px; font-size: 2rem; border-radius: 22px;">
+        {{ (current_user.name or current_user.username or 'U')[0]|upper }}
+      </div>
+      <h5 class="fw-bold text-white mb-1">{{ current_user.name or current_user.username or 'User' }}</h5>
+      <p class="text-muted small mb-3">{{ current_user.email or '' }}</p>
+      <span class="match-badge">Active Member</span>
+
+      <div class="mt-4 pt-3 border-top text-start small" style="border-color: var(--border-subtle) !important;">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Target Role</span>
+          <strong class="text-white">{{ current_user.target_role if current_user.target_role is defined else 'Not set' }}</strong>
         </div>
-        <div class="row g-2 mb-3">
-          <div class="col-6">
-            <label class="form-label small fw-medium">Education</label>
-            <input type="text" name="education" class="form-control" value="{{ profile.education }}" placeholder="BCA" />
-          </div>
-          <div class="col-6">
-            <label class="form-label small fw-medium">Qualification</label>
-            <input type="text" name="qualification" class="form-control" value="{{ profile.qualification }}" placeholder="Undergraduate" />
-          </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Account Status</span>
+          <strong class="text-success">Verified</strong>
         </div>
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Target Career Role</label>
-          <select name="target_role" class="form-select">
-            {% for role in roles %}
-              <option value="{{ role }}" {% if profile.target_role == role %}selected{% endif %}>{{ role }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Interests</label>
-          <input type="text" name="interests" class="form-control" value="{{ profile.interests }}" placeholder="Web Dev, AI, Backend APIs" />
-        </div>
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Short Bio</label>
-          <textarea name="bio" class="form-control" rows="2" placeholder="Aspiring software developer...">{{ profile.bio }}</textarea>
-        </div>
-        <button type="submit" class="btn btn-primary w-100">Save Profile</button>
-      </form>
+      </div>
     </div>
   </div>
 
-  <div class="col-12 col-lg-6">
-    <div class="saas-card">
-      <h6 class="fw-bold mb-3">Add New Skill</h6>
-      <form method="POST" class="row g-2 mb-4">
-        <input type="hidden" name="action" value="add_skill" />
-        <div class="col-5">
-          <input type="text" name="skill_name" class="form-control" placeholder="e.g. Python" required />
+  <!-- Edit Profile Form -->
+  <div class="col-lg-8">
+    <div class="glass-card p-4 h-100">
+      <h6 class="fw-semibold text-white mb-3 pb-2 border-bottom d-flex align-items-center gap-2" style="border-color: var(--border-subtle) !important;">
+        <i class="bi bi-person-gear" style="color: #a855f7;"></i> Update Profile Details
+      </h6>
+
+      <form method="POST" action="{{ url_for('main.profile') }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="name" name="name"
+                   value="{{ current_user.name or '' }}" placeholder="Your full name" />
+          </div>
+          <div class="col-md-6">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" name="email"
+                   value="{{ current_user.email or '' }}" readonly />
+          </div>
+          <div class="col-12">
+            <label for="target_role" class="form-label">Target Career Role</label>
+            <input type="text" class="form-control" id="target_role" name="target_role"
+                   value="{{ current_user.target_role if current_user.target_role is defined else '' }}"
+                   placeholder="e.g. Full-Stack Developer, Data Scientist" />
+          </div>
+          <div class="col-12">
+            <label for="skills" class="form-label">Your Skills (comma separated)</label>
+            <textarea class="form-control" id="skills" name="skills" rows="3"
+                      placeholder="Python, Flask, SQL, JavaScript, React">{{ current_user.skills if current_user.skills is defined else '' }}</textarea>
+          </div>
         </div>
-        <div class="col-3">
-          <select name="category" class="form-select">
-            <option value="Technical">Tech</option>
-            <option value="Backend">Backend</option>
-            <option value="Frontend">Frontend</option>
-            <option value="Database">DB</option>
-            <option value="Tools">Tools</option>
-          </select>
-        </div>
-        <div class="col-2">
-          <input type="number" name="proficiency" class="form-control" min="0" max="100" value="70" title="Proficiency %" required />
-        </div>
-        <div class="col-2">
-          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i></button>
+
+        <div class="mt-4 d-flex justify-content-end gap-2">
+          <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i> Save Changes
+          </button>
         </div>
       </form>
-
-      <h6 class="fw-bold mb-3">Your Skills ({{ skills|length }})</h6>
-      {% if skills %}
-        <div class="d-flex flex-column gap-3">
-          {% for skill in skills %}
-            <div>
-              <div class="d-flex justify-content-between align-items-center mb-1">
-                <div class="small fw-semibold">
-                  {{ skill.name }} <span class="badge bg-light text-muted border ms-1">{{ skill.category }}</span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <span class="small text-muted">{{ skill.proficiency }}%</span>
-                  <form method="POST" action="{{ url_for('main.delete_skill', skill_id=skill.id) }}">
-                    <button type="submit" class="btn btn-sm p-0 text-danger border-0 bg-transparent" title="Delete">
-                      <i class="bi bi-trash"></i>
-                    </button>
-                  </form>
-                </div>
-              </div>
-              <div class="progress"><div class="progress-bar" style="width: {{ skill.proficiency }}%"></div></div>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="small text-muted mb-0">No skills added yet. Add your first skill above!</p>
-      {% endif %}
     </div>
   </div>
 </div>

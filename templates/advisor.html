@@ -1,95 +1,85 @@
-﻿{% extends "base.html" %}
-{% block title %}AI Career Advisor — SkillSet AI{% endblock %}
+{% extends "base.html" %}
+{% block title %}AI Advisor — SkillSet AI{% endblock %}
+{% block page_title %}AI Career Advisor{% endblock %}
 
 {% block content %}
-<div class="topbar">
-  <div>
-    <h1 class="page-title">AI Career Advisor</h1>
-    <p class="page-subtitle">Get personalized IT career suggestions powered by Google Gemini API.</p>
-  </div>
-</div>
-
 <div class="row g-4">
-  <div class="col-12 col-lg-5">
-    <div class="saas-card">
-      <h6 class="fw-bold mb-3">Analyze Your Profile</h6>
-      <form method="POST">
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Education</label>
-          <input type="text" name="education" class="form-control" value="{{ profile.education if profile else 'BCA' }}" required />
+  <!-- Left Column: Prompt Input & Quick Topics -->
+  <div class="col-lg-5">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="brand-icon" style="width:44px;height:44px;min-width:44px;">
+          <i class="bi bi-robot"></i>
         </div>
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Current Skills (comma separated)</label>
-          <input type="text" name="skills" class="form-control" value="{{ skills | map(attribute='name') | join(', ') }}" placeholder="Python, Flask, HTML, CSS, SQL" />
+        <div>
+          <h5 class="fw-bold text-white mb-0">Ask AI Advisor</h5>
+          <small class="text-muted">Powered by Gemini AI</small>
         </div>
+      </div>
+
+      <p class="text-muted small mb-4">
+        Get personalized career paths, interview prep tips, project ideas, or skill recommendations tailored to your goals.
+      </p>
+
+      <form method="POST" action="{{ url_for('main.advisor') }}">
         <div class="mb-3">
-          <label class="form-label small fw-medium">Interests</label>
-          <input type="text" name="interests" class="form-control" value="{{ profile.interests if profile else '' }}" placeholder="Web Development, AI, APIs" />
+          <label for="query" class="form-label">Your Career Question</label>
+          <textarea class="form-control" id="query" name="query" rows="4"
+                    placeholder="e.g. I know Python and Flask. What should I learn next to become a Data Scientist?" required>{{ request.args.get('q', '') }}</textarea>
         </div>
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Preferred Target Role (optional)</label>
-          <input type="text" name="target_role" class="form-control" value="{{ profile.target_role if profile else '' }}" placeholder="Full-Stack Developer" />
-        </div>
-        <button type="submit" class="btn btn-primary w-100">
-          <i class="bi bi-stars me-1"></i> Generate Career Advice
+
+        <button type="submit" class="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-stars"></i> Generate AI Advice
         </button>
       </form>
+
+      <!-- Quick Prompt Suggestions -->
+      <div class="mt-4 pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+        <div class="small text-muted mb-2 fw-medium">Quick Prompts</div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn-see-all border-0"
+                  onclick="document.getElementById('query').value='How do I become a Full-Stack Developer in 6 months?'">
+            Full-Stack Path
+          </button>
+          <button type="button" class="btn-see-all border-0"
+                  onclick="document.getElementById('query').value='Best AI/ML projects to add to my resume as a student?'">
+            Resume Projects
+          </button>
+          <button type="button" class="btn-see-all border-0"
+                  onclick="document.getElementById('query').value='Compare Data Analyst vs Data Scientist skills and roles.'">
+            Career Compare
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="col-12 col-lg-7">
-    {% if advice %}
-      <div class="saas-card">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <h6 class="fw-bold mb-0">AI Career Recommendations</h6>
-          {% if advice.is_fallback %}
-            <span class="badge bg-warning-subtle text-warning-emphasis">Smart Fallback Mode</span>
-          {% else %}
-            <span class="badge bg-success-subtle text-success">Gemini AI</span>
-          {% endif %}
+  <!-- Right Column: AI Response Area -->
+  <div class="col-lg-7">
+    <div class="glass-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <h6 class="fw-semibold text-white mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-chat-square-text-fill" style="color: #a855f7;"></i> AI Recommendation
+        </h6>
+        <span class="match-badge">Smart Mode</span>
+      </div>
+
+      {% if advice or response %}
+        <div class="text-light lh-lg flex-grow-1" style="white-space: pre-line; font-size: 0.94rem;">
+          {{ advice or response }}
         </div>
-        <p class="small text-muted mb-3">{{ advice.summary }}</p>
-
-        {% for c in advice.careers %}
-          <div class="p-3 rounded-3 border mb-3 bg-light">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <div class="fw-bold">{{ c.title }}</div>
-              <span class="badge bg-primary">{{ c.match_score }}% Match</span>
-            </div>
-            <p class="small text-muted mb-2">{{ c.reason }}</p>
-            <div class="d-flex flex-wrap gap-1">
-              {% for req in c.required_skills %}
-                <span class="badge bg-white text-dark border">{{ req }}</span>
-              {% endfor %}
-            </div>
+      {% else %}
+        <div class="text-center my-auto py-5">
+          <div class="kpi-icon-box mx-auto mb-3" style="background: rgba(168, 85, 247, 0.14); color: #c084fc; width:64px; height:64px; font-size:1.8rem;">
+            <i class="bi bi-magic"></i>
           </div>
-        {% endfor %}
-
-        <h6 class="fw-bold mt-3 mb-2">Recommended Next Steps</h6>
-        <ul class="small mb-0">
-          {% for step in advice.next_steps %}
-            <li class="mb-1">{{ step }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-    {% else %}
-      <div class="saas-card">
-        <h6 class="fw-bold mb-3">Saved Career Suggestions</h6>
-        {% if saved_goals %}
-          {% for g in saved_goals %}
-            <div class="p-3 rounded-3 border mb-2 d-flex justify-content-between align-items-center">
-              <div>
-                <div class="fw-semibold small">{{ g.role_title }}</div>
-                <div class="text-muted" style="font-size: 0.78rem;">{{ g.reason }}</div>
-              </div>
-              <span class="badge bg-primary-subtle text-primary ms-2">{{ g.match_score }}%</span>
-            </div>
-          {% endfor %}
-        {% else %}
-          <p class="small text-muted mb-0">Submit the form on the left to generate personalized IT career paths.</p>
-        {% endif %}
-      </div>
-    {% endif %}
+          <h6 class="text-white fw-semibold mb-1">Ready when you are</h6>
+          <p class="text-muted small mb-0">
+            Enter a question on the left or click a quick prompt to get tailored AI guidance.
+          </p>
+        </div>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% endblock %}

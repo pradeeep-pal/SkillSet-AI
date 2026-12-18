@@ -1,76 +1,107 @@
-﻿{% extends "base.html" %}
-{% block title %}Insights — SkillSet AI{% endblock %}
+{% extends "base.html" %}
+{% block title %}Career Insights — SkillSet AI{% endblock %}
+{% block page_title %}Career Insights{% endblock %}
 
 {% block content %}
-<div class="topbar">
-  <div>
-    <h1 class="page-title">Career Insights</h1>
-    <p class="page-subtitle">Visual analytics of your skills, learning tasks, and resume scores.</p>
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card kpi-purple h-100">
+      <div class="text-muted small mb-1">Top Trending Role</div>
+      <div class="fs-5 fw-bold text-white">AI / ML Engineer</div>
+      <span class="match-badge mt-2">High Demand</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card kpi-blue h-100">
+      <div class="text-muted small mb-1">Fastest Growing Skill</div>
+      <div class="fs-5 fw-bold text-white">Generative AI &amp; Python</div>
+      <span class="match-badge mt-2">? +28% Growth</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card kpi-green h-100">
+      <div class="text-muted small mb-1">Your Readiness Rank</div>
+      <div class="fs-5 fw-bold text-white">Top 25%</div>
+      <span class="match-badge mt-2">Consistent Progress</span>
+    </div>
   </div>
 </div>
 
 <div class="row g-4">
-  <div class="col-12 col-lg-7">
-    <div class="saas-card">
-      <h6 class="fw-bold mb-3">Skill Development Chart</h6>
-      <div style="height: 260px;"><canvas id="insightsSkillChart"></canvas></div>
+  <div class="col-lg-7">
+    <div class="glass-card p-4 h-100">
+      <h6 class="fw-semibold text-white mb-3 d-flex align-items-center gap-2">
+        <i class="bi bi-graph-up-arrow" style="color: #a855f7;"></i> Learning Momentum
+      </h6>
+      <canvas id="insightsLineChart" height="120"></canvas>
     </div>
   </div>
 
-  <div class="col-12 col-lg-5">
-    <div class="saas-card">
-      <h6 class="fw-bold mb-3">Task Completion Status</h6>
-      <div style="height: 260px;"><canvas id="taskPieChart"></canvas></div>
-    </div>
-  </div>
-
-  <div class="col-12">
-    <div class="saas-card">
-      <h6 class="fw-bold mb-3">Resume Score Trend</h6>
-      <div style="height: 220px;"><canvas id="resumeTrendChart"></canvas></div>
+  <div class="col-lg-5">
+    <div class="glass-card p-4 h-100">
+      <h6 class="fw-semibold text-white mb-3 d-flex align-items-center gap-2">
+        <i class="bi bi-bar-chart-fill" style="color: #38bdf8;"></i> Domain Demand
+      </h6>
+      <canvas id="insightsBarChart" height="165"></canvas>
     </div>
   </div>
 </div>
 {% endblock %}
 
-{% block scripts %}
+{% block extra_js %}
 <script>
-  renderSkillBarChart(
-    "insightsSkillChart",
-    {{ skill_labels | tojson }},
-    {{ skill_values | tojson }}
-  );
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof Chart === 'undefined') return;
 
-  new Chart(document.getElementById("taskPieChart"), {
-    type: "doughnut",
-    data: {
-      labels: ["Completed", "Pending"],
-      datasets: [{
-        data: [{{ completed_tasks }}, {{ pending_tasks }}],
-        backgroundColor: ["#0d9488", "#e2e8f0"],
-        borderWidth: 0
-      }]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-  });
+    const lineCtx = document.getElementById('insightsLineChart');
+    if (lineCtx) {
+      new Chart(lineCtx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Readiness Score %',
+            data: [42, 50, 56, 63, 70, 78],
+            borderColor: '#a855f7',
+            backgroundColor: 'rgba(168, 85, 247, 0.16)',
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#c084fc'
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.08)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
 
-  new Chart(document.getElementById("resumeTrendChart"), {
-    type: "line",
-    data: {
-      labels: {{ resume_labels | tojson }},
-      datasets: [{
-        label: "Resume Score",
-        data: {{ resume_scores | tojson }},
-        borderColor: "#2563eb",
-        backgroundColor: "rgba(37, 99, 235, 0.1)",
-        fill: true,
-        tension: 0.35
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true, max: 100 } }
+    const barCtx = document.getElementById('insightsBarChart');
+    if (barCtx) {
+      new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: ['AI/ML', 'Full-Stack', 'Data', 'Cloud', 'Security'],
+          datasets: [{
+            label: 'Demand Index',
+            data: [95, 88, 84, 79, 74],
+            backgroundColor: ['#a855f7', '#6366f1', '#38bdf8', '#10b981', '#f59e0b'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, grid: { color: 'rgba(148,163,184,0.08)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
     }
   });
 </script>
