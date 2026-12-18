@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Verify OTP — SkillSet AI{% endblock %}
+
+{% block auth_content %}
+<div class="d-flex align-items-center justify-content-center min-vh-100 w-100 p-3"
+     style="background: radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.18), transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.14), transparent 45%), #06070d;
+            position: fixed; inset: 0; overflow-y: auto;">
+  <div class="w-100 p-4 p-sm-5 rounded-4"
+       style="max-width: 430px; background: linear-gradient(145deg, rgba(20, 24, 48, 0.88), rgba(11, 14, 26, 0.96));
+              border: 1px solid rgba(139, 92, 246, 0.42);
+              box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 38px rgba(124, 58, 237, 0.18);
+              backdrop-filter: blur(16px);">
+
+    <div class="text-center mb-4">
+      <div class="mx-auto mb-3 d-flex align-items-center justify-content-center text-white"
+           style="width: 54px; height: 54px; border-radius: 14px; font-size: 1.5rem;
+                  background: linear-gradient(135deg, #10b981, #6366f1);
+                  box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);">
+        <i class="bi bi-chat-dots-fill"></i>
+      </div>
+      <h3 class="fw-bold text-white mb-1">Verify OTP</h3>
+      <p class="small mb-0" style="color: #94a3b8;">
+        Enter the 6-digit code sent to <strong class="text-white">+91 {{ phone }}</strong>
+      </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small mb-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('main.verify_otp') }}">
+      <div class="mb-4">
+        <label for="otp" class="form-label small" style="color: #cbd5e1;">6-Digit OTP</label>
+        <input type="text" class="form-control text-center fw-bold fs-4" id="otp" name="otp"
+               placeholder="• • • • • •" pattern="[0-9]{6}" maxlength="6" required autofocus
+               style="letter-spacing: 0.45em; background: rgba(8,10,20,0.85);
+                      border-color: rgba(139,92,246,0.45); color: #f8fafc;" />
+      </div>
+
+      <button type="submit" class="btn w-100 py-2 mb-3 fw-semibold text-white border-0"
+              style="border-radius: 10px; background: linear-gradient(135deg, #7c3aed, #6366f1, #a855f7);
+                     box-shadow: 0 6px 22px rgba(139, 92, 246, 0.45);">
+        Verify &amp; Login <i class="bi bi-check2-circle ms-1"></i>
+      </button>
+    </form>
+
+    <div class="text-center pt-3" style="border-top: 1px solid rgba(148,163,184,0.14);">
+      <a href="{{ url_for('main.login') }}" class="text-decoration-none small" style="color: #c084fc;">
+        <i class="bi bi-arrow-left me-1"></i> Change phone number
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

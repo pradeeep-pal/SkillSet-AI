@@ -1,60 +1,109 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% block title %}Skill Gap Analyzer — SkillSet AI{% endblock %}
+{% block page_title %}Skill Gap Analyzer{% endblock %}
 
 {% block content %}
-<div class="topbar">
-  <div>
-    <h1 class="page-title">Skill Gap Analyzer</h1>
-    <p class="page-subtitle">Compare your current skills against target industry requirements.</p>
-  </div>
-  <form method="GET" class="d-flex gap-2">
-    <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
-      {% for role in roles %}
-        <option value="{{ role }}" {% if role == target_role %}selected{% endif %}>{{ role }}</option>
-      {% endfor %}
-    </select>
-  </form>
-</div>
-
 <div class="row g-4">
-  <div class="col-12 col-md-4">
-    <div class="saas-card text-center">
-      <div class="text-muted small mb-1">Skill Match for {{ target_role }}</div>
-      <div class="display-5 fw-bold text-primary my-2">{{ match_pct }}%</div>
-      <div class="progress mb-2"><div class="progress-bar" style="width: {{ match_pct }}%"></div></div>
-      <div class="small text-muted">{{ matched|length }} of {{ required|length }} required skills matched</div>
+  <!-- Target Role Selector -->
+  <div class="col-lg-4">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="brand-icon" style="width:44px;height:44px;min-width:44px; background: linear-gradient(135deg, #ec4899, #8b5cf6);">
+          <i class="bi bi-bullseye"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold text-white mb-0">Analyze Gap</h5>
+          <small class="text-muted">Compare your skills vs target role</small>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('main.skill_gap') }}">
+        <div class="mb-3">
+          <label for="target_role" class="form-label">Target Career Role</label>
+          <input type="text" class="form-control" id="target_role" name="target_role"
+                 placeholder="e.g. Data Scientist, Full-Stack Developer"
+                 value="{{ target_role|default('') }}" required />
+        </div>
+
+        <div class="mb-4">
+          <label for="current_skills" class="form-label">Your Current Skills (comma separated)</label>
+          <textarea class="form-control" id="current_skills" name="current_skills" rows="3"
+                    placeholder="Python, SQL, Flask, HTML, CSS">{{ current_skills|default('') }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+          <i class="bi bi-bar-chart-steps"></i> Run Skill Gap Analysis
+        </button>
+      </form>
     </div>
   </div>
 
-  <div class="col-12 col-md-4">
-    <div class="saas-card">
-      <h6 class="fw-bold text-success mb-3"><i class="bi bi-check-circle me-1"></i> Matched Skills ({{ matched|length }})</h6>
-      {% if matched %}
-        <div class="d-flex flex-wrap gap-2">
-          {% for s in matched %}
-            <span class="badge bg-success-subtle text-success p-2">{{ s }}</span>
-          {% endfor %}
-        </div>
-      {% else %}
-        <p class="small text-muted mb-0">No matched skills yet. Add skills in your <a href="{{ url_for('main.profile') }}">Profile</a>.</p>
-      {% endif %}
-    </div>
-  </div>
+  <!-- Results Panel -->
+  <div class="col-lg-8">
+    <div class="glass-card p-4 h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--border-subtle) !important;">
+        <h6 class="fw-semibold text-white mb-0 d-flex align-items-center gap-2">
+          <i class="bi bi-diagram-3-fill" style="color: #f472b6;"></i> Gap Breakdown
+        </h6>
+        {% if match_score is defined %}
+          <span class="match-badge">Match: {{ match_score }}%</span>
+        {% endif %}
+      </div>
 
-  <div class="col-12 col-md-4">
-    <div class="saas-card">
-      <h6 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-circle me-1"></i> Missing Skills ({{ missing|length }})</h6>
-      {% if missing %}
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          {% for s in missing %}
-            <span class="badge bg-danger-subtle text-danger p-2">{{ s }}</span>
-          {% endfor %}
+      {% if missing_skills or matched_skills %}
+        <div class="mb-4">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="text-muted">Role Readiness</span>
+            <strong class="text-white">{{ match_score|default(65) }}%</strong>
+          </div>
+          <div class="kpi-progress mt-0">
+            <div class="kpi-progress-fill fill-pink" style="width: {{ match_score|default(65) }}%;"></div>
+          </div>
         </div>
-        <a href="{{ url_for('main.roadmap') }}" class="btn btn-sm btn-outline-primary w-100">
-          Generate Roadmap to Learn These →
-        </a>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28);">
+              <h6 class="small fw-semibold text-success mb-2 d-flex align-items-center gap-1">
+                <i class="bi bi-check-circle-fill"></i> Skills You Have
+              </h6>
+              <div class="d-flex flex-wrap gap-2">
+                {% for skill in matched_skills|default([]) %}
+                  <span class="match-badge">{{ skill }}</span>
+                {% else %}
+                  <span class="small text-muted">No matched skills recorded yet.</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28);">
+              <h6 class="small fw-semibold text-danger mb-2 d-flex align-items-center gap-1">
+                <i class="bi bi-exclamation-circle-fill"></i> Missing Key Skills
+              </h6>
+              <div class="d-flex flex-wrap gap-2">
+                {% for skill in missing_skills|default([]) %}
+                  <span class="badge rounded-pill px-3 py-2" style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35);">
+                    {{ skill }}
+                  </span>
+                {% else %}
+                  <span class="small text-muted">Great job! No missing skills found.</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
       {% else %}
-        <p class="small text-success mb-0">Great job! You have every core skill for this role.</p>
+        <div class="text-center py-5">
+          <div class="kpi-icon-box mx-auto mb-3" style="background: rgba(236, 72, 153, 0.14); color: #f472b6; width:64px; height:64px; font-size:1.8rem;">
+            <i class="bi bi-bullseye"></i>
+          </div>
+          <h6 class="text-white fw-semibold mb-1">Find your exact skill gaps</h6>
+          <p class="text-muted small mb-0">
+            Enter a target career role on the left to see which skills you already have and what to learn next.
+          </p>
+        </div>
       {% endif %}
     </div>
   </div>
