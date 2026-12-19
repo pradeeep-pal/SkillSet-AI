@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 import random
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
@@ -152,7 +152,7 @@ def advisor():
                 try:
                     import google.generativeai as genai
                     genai.configure(api_key=api_key)
-                    model = genai.GenerativeModel('gemini-1.5-flash')
+                    model = genai.GenerativeModel('gemini-2.0-flash')
                     prompt = (
                         "You are SkillSet-AI Career Advisor. Give a clear, practical, structured answer "
                         "with short bullet points for the user's career/tech question:\n"
@@ -332,7 +332,7 @@ def resume():
             try:
                 import google.generativeai as genai
                 genai.configure(api_key=api_key)
-                model = genai.GenerativeModel('gemini-1.5-flash')
+                model = genai.GenerativeModel('gemini-2.0-flash')
                 prompt = (
                     f"Act as a strict senior technical recruiter. Target role: {target_role or 'Software Developer'}. "
                     "In 3 concise bullet points (max 15 words each), list the biggest real weaknesses in this resume text:\n"
