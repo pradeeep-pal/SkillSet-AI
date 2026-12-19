@@ -153,21 +153,28 @@ def advisor():
                     import google.generativeai as genai
                     genai.configure(api_key=api_key)
 
-                    # Automatically pick the first available Gemini model that supports generateContent
-                    model_name = None
+                    # Skip non-text models (tts, audio, image, live, embedding)
+                    skip_words = ('tts', 'audio', 'image', 'imagen', 'veo', 'embedding', 'live', 'thinking')
+                    candidates = []
                     for m in genai.list_models():
-                        if 'generateContent' in (m.supported_generation_methods or []):
-                            if 'flash' in m.name.lower() or 'pro' in m.name.lower():
-                                model_name = m.name
+                        methods = m.supported_generation_methods or []
+                        name_low = m.name.lower()
+                        if 'generateContent' in methods and not any(w in name_low for w in skip_words):
+                            candidates.append(m.name)
+
+                    model_name = None
+                    for pref in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'flash', 'pro'):
+                        for c in candidates:
+                            if pref in c.lower():
+                                model_name = c
                                 break
-                    if not model_name:
-                        for m in genai.list_models():
-                            if 'generateContent' in (m.supported_generation_methods or []):
-                                model_name = m.name
-                                break
+                        if model_name:
+                            break
+                    if not model_name and candidates:
+                        model_name = candidates[0]
 
                     if not model_name:
-                        advice = 'No supported Gemini model found for this API key.'
+                        advice = 'No supported text Gemini model found for this API key.'
                     else:
                         model = genai.GenerativeModel(model_name)
                         prompt = (
