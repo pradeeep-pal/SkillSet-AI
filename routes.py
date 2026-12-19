@@ -145,45 +145,21 @@ def advisor():
     if request.method == 'POST':
         query = request.form.get('query', '').strip()
         if query:
-            api_key = os.getenv('GEMINI_API_KEY')
+            api_key = os.getenv('GEMINI_API_KEY', '').strip()
             if not api_key:
-                advice = 'GEMINI_API_KEY Railway Variables mein set nahi hai. Please API key add karo.'
+                advice = 'GEMINI_API_KEY Railway Variables mein set nahi hai.'
             else:
                 try:
                     import google.generativeai as genai
                     genai.configure(api_key=api_key)
-
-                    # Skip non-text models (tts, audio, image, live, embedding)
-                    skip_words = ('tts', 'audio', 'image', 'imagen', 'veo', 'embedding', 'live', 'thinking')
-                    candidates = []
-                    for m in genai.list_models():
-                        methods = m.supported_generation_methods or []
-                        name_low = m.name.lower()
-                        if 'generateContent' in methods and not any(w in name_low for w in skip_words):
-                            candidates.append(m.name)
-
-                    model_name = None
-                    for pref in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'flash', 'pro'):
-                        for c in candidates:
-                            if pref in c.lower():
-                                model_name = c
-                                break
-                        if model_name:
-                            break
-                    if not model_name and candidates:
-                        model_name = candidates[0]
-
-                    if not model_name:
-                        advice = 'No supported text Gemini model found for this API key.'
-                    else:
-                        model = genai.GenerativeModel(model_name)
-                        prompt = (
-                            "You are SkillSet-AI Career Advisor. Give a clear, practical, structured answer "
-                            "with short bullet points for the user's career/tech question:\n"
-                            + query
-                        )
-                        resp = model.generate_content(prompt)
-                        advice = resp.text.strip() if resp and resp.text else 'AI se response nahi mila. Dobara try karo.'
+                    model = genai.GenerativeModel('models/gemini-3.5-flash-lite')
+                    prompt = (
+                        "You are SkillSet-AI Career Advisor. Give a clear, practical, structured answer "
+                        "with short bullet points for the user's career/tech question:\n"
+                        + query
+                    )
+                    resp = model.generate_content(prompt)
+                    advice = resp.text.strip() if resp and resp.text else 'AI se response nahi mila.'
                 except Exception as e:
                     advice = f'AI Error: {e}'
     return render_template('advisor.html', advice=advice)
@@ -351,12 +327,12 @@ def resume():
 
         # 3. Optional Gemini AI Deep Critique (only if GEMINI_API_KEY is configured)
         ai_note = ''
-        api_key = os.getenv('GEMINI_API_KEY')
+        api_key = os.getenv('GEMINI_API_KEY', '').strip()
         if api_key:
             try:
                 import google.generativeai as genai
                 genai.configure(api_key=api_key)
-                model = genai.GenerativeModel('gemini-2.0-flash')
+                model = genai.GenerativeModel('gemini-3.5-flash-lite')
                 prompt = (
                     f"Act as a strict senior technical recruiter. Target role: {target_role or 'Software Developer'}. "
                     "In 3 concise bullet points (max 15 words each), list the biggest real weaknesses in this resume text:\n"
@@ -383,3 +359,4 @@ def resume():
 @login_required
 def insights():
     return render_template('insights.html')
+
