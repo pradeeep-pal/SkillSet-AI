@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}SkillSet-AI â€” Smart Career Planner{% endblock %}</title>
+  <title>{% block title %}SkillSet-AI — Smart Career Planner{% endblock %}</title>
 
   <!-- Bootstrap 5 & Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
@@ -134,6 +134,60 @@
         border-bottom: 1px solid var(--border-glass);
       }
     }
+
+    /* Collapsible Sidebar Toggle */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 260px;
+      z-index: 1050;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+      box-shadow: 8px 0 32px rgba(0, 0, 0, 0.65);
+    }
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 1040;
+      display: none;
+    }
+    .sidebar-overlay.show {
+      display: block;
+    }
+    .sidebar-toggle-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 1030;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      background: rgba(15, 18, 34, 0.9);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .sidebar-toggle-btn:hover {
+      background: rgba(124, 58, 237, 0.35);
+    }
+    .main-content {
+      margin-left: 0 !important;
+      width: 100% !important;
+      padding-left: 4.25rem !important;
+    }
   </style>
 
   {% block extra_css %}{% endblock %}
@@ -142,7 +196,12 @@
   <div class="app-wrapper">
     <!-- Sidebar -->
     {% if current_user.is_authenticated %}
-    <aside class="sidebar">
+    <!-- Sidebar Toggle Button & Backdrop -->
+    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="appSidebar">
       <a href="{{ url_for('main.dashboard') }}" class="brand">
         <span class="brand-icon"><i class="bi bi-cpu"></i></span>
         <span>SkillSet-AI</span>
@@ -169,14 +228,14 @@
         </a>
       </nav>
 
-      <!-- Bottom Section: Upgrade to Pro (â‚¹99/mo) + Logout -->
+      <!-- Bottom Section: Upgrade to Pro (₹99/mo) + Logout -->
       <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
         <button type="button"
                 class="btn upgrade-btn w-100 fw-semibold py-2 mb-2 d-flex align-items-center justify-content-center gap-2"
                 data-bs-toggle="modal"
                 data-bs-target="#upgradeProModal">
           <i class="bi bi-stars"></i>
-          <span>Upgrade to Pro â€” â‚¹99/mo</span>
+          <span>Upgrade to Pro — ₹99/mo</span>
         </button>
 
         <a href="{{ url_for('main.logout') }}" class="nav-link-custom text-danger justify-content-center">
@@ -206,7 +265,7 @@
     </main>
   </div>
 
-  <!-- SkillSet-AI Pro Pricing Modal (â‚¹99/month INR) -->
+  <!-- SkillSet-AI Pro Pricing Modal (₹99/month INR) -->
   <div class="modal fade" id="upgradeProModal" tabindex="-1" aria-labelledby="upgradeProModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content"
@@ -236,7 +295,7 @@
         <div class="modal-body px-4 pt-3 pb-4">
           <div class="d-flex align-items-baseline gap-2 my-3 p-3 rounded-3"
                style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);">
-            <span class="display-5 fw-bold" style="color: #a78bfa;">â‚¹99</span>
+            <span class="display-5 fw-bold" style="color: #a78bfa;">₹99</span>
             <span class="text-secondary fs-6">/ month</span>
             <span class="ms-auto badge bg-success bg-opacity-25 text-success border border-success border-opacity-25">
               Best Value
@@ -268,12 +327,12 @@
 
           <button type="button"
                   class="btn upgrade-btn w-100 fw-semibold py-2 fs-6"
-                  onclick="alert('SkillSet-AI Pro (â‚¹99/month) payment gateway coming soon!')">
-            Proceed to Pay â‚¹99
+                  onclick="alert('SkillSet-AI Pro (₹99/month) payment gateway coming soon!')">
+            Proceed to Pay ₹99
           </button>
 
           <p class="text-center text-secondary mt-3 mb-0" style="font-size: 0.78rem;">
-            <i class="bi bi-shield-lock me-1"></i>Secure payment via UPI / Card (â‚¹99 INR)
+            <i class="bi bi-shield-lock me-1"></i>Secure payment via UPI / Card (₹99 INR)
           </p>
         </div>
       </div>
@@ -284,5 +343,21 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   {% block extra_js %}{% endblock %}
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById('sidebarToggleBtn');
+      const sidebar = document.getElementById('appSidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (!btn || !sidebar || !overlay) return;
+
+      function toggleSidebar() {
+        const isOpen = sidebar.classList.toggle('open');
+        overlay.classList.toggle('show', isOpen);
+      }
+
+      btn.addEventListener('click', toggleSidebar);
+      overlay.addEventListener('click', toggleSidebar);
+    })();
+  </script>
 </body>
 </html>
