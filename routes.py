@@ -1,3 +1,4 @@
+import os
 import re
 import random
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
@@ -194,72 +195,140 @@ def resume():
             return render_template('resume.html', analysis=None)
 
         lower = text_clean.lower()
+        words = text_clean.split()
+        word_count = len(words)
 
-        # 1. Detect skills
+        # 1. Detect general technical skills
         skill_keywords = [
             'Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'HTML', 'CSS',
-            'SQL', 'MySQL', 'PostgreSQL', 'MongoDB', 'Flask', 'Django', 'React',
-            'Node.js', 'Express', 'Git', 'GitHub', 'Docker', 'AWS', 'Linux',
+            'SQL', 'MySQL', 'PostgreSQL', 'MongoDB', 'Flask', 'Django', 'FastAPI',
+            'React', 'Next.js', 'Node.js', 'Express', 'Git', 'GitHub', 'Docker',
+            'Kubernetes', 'AWS', 'Linux', 'CI/CD', 'Redis', 'Unit Testing',
             'Machine Learning', 'Data Science', 'Pandas', 'NumPy', 'OpenCV',
-            'MediaPipe', 'REST API', 'Bootstrap', 'Tailwind'
+            'MediaPipe', 'REST API', 'Bootstrap', 'Tailwind', 'System Design'
         ]
         detected_skills = [s for s in skill_keywords if s.lower() in lower]
 
-        # 2. Calculate ATS Score & find missing items
-        score = 20
+        # 2. Strict ATS Scoring (Total: 100)
+        score = 0
         tips = []
 
-        if '@' in text_clean:
-            score += 10
+        # A. Contact & Links (15 pts)
+        if re.search(r'[\w.+-]+@[\w-]+\.[\w.-]+', text_clean):
+            score += 5
         else:
-            tips.append('- Email address missing: Top header mein professional email add karo.')
-
+            tips.append('- [Contact] Valid email address missing hai.')
         if re.search(r'\d{10}', text_clean):
             score += 5
         else:
-            tips.append('- Phone number missing: 10-digit contact number add karo.')
-
-        if 'linkedin' in lower or 'github' in lower:
-            score += 10
-        else:
-            tips.append('- Profile links missing: GitHub aur LinkedIn links add karo.')
-
-        if 'education' in lower or 'bca' in lower or 'b.tech' in lower or 'university' in lower:
-            score += 10
-        else:
-            tips.append('- Education section clearly heading ke saath add karo.')
-
-        if 'project' in lower:
-            score += 15
-        else:
-            tips.append('- Projects section add karo with tech stack aur short bullet points.')
-
-        if 'experience' in lower or 'internship' in lower or 'open source' in lower:
-            score += 10
-        else:
-            tips.append('- Experience / Internship / Open Source contributions mention karo.')
-
-        skill_bonus = min(len(detected_skills) * 2, 15)
-        score += skill_bonus
-        if len(detected_skills) < 5:
-            tips.append('- Kam technical skills detect hue: Languages, frameworks aur tools clearly list karo.')
-
-        if re.search(r'\b(built|developed|implemented|created|improved|reduced|increased)\b', lower):
+            tips.append('- [Contact] 10-digit phone number missing hai.')
+        if 'linkedin' in lower and 'github' in lower:
             score += 5
+        elif 'linkedin' in lower or 'github' in lower:
+            score += 3
+            tips.append('- [Contact] LinkedIn aur GitHub dono links hone chahiye.')
         else:
-            tips.append('- Strong action verbs use karo (e.g., Built, Developed, Improved, Optimized).')
+            tips.append('- [Contact] LinkedIn aur GitHub links add karo.')
 
-        if target_role:
-            role_words = [w for w in target_role.lower().split() if len(w) > 2]
-            matched = [w for w in role_words if w in lower]
-            if not matched:
-                tips.append(f'- Target role "{target_role}" se related keywords resume mein add karo.')
+        # B. Core Sections (20 pts)
+        for label, keys, pts in [
+            ('Education', ('education', 'bca', 'b.tech', 'bachelor', 'university'), 5),
+            ('Projects', ('project',), 5),
+            ('Experience / Open Source', ('experience', 'internship', 'open source', 'contributor'), 5),
+            ('Skills', ('skills', 'technical skills', 'technologies'), 5),
+        ]:
+            if any(k in lower for k in keys):
+                score += pts
+            else:
+                tips.append(f'- [Section] Clear "{label}" heading missing hai.')
 
-        if len(text_clean.split()) < 120:
-            tips.append('- Resume bahut short lag raha hai: Apne projects ke impact aur metrics (numbers) add karo.')
+        # C. Quantified Impact / Metrics (15 pts)
+        metrics = re.findall(r'\b\d+\s*(%|\+|x|k|ms|sec|hours|days|pr|prs|users|downloads)\b', lower)
+        if len(metrics) >= 4:
+            score += 15
+        elif len(metrics) >= 2:
+            score += 9
+            tips.append('- [Impact] Aur numbers/metrics add karo (e.g., "reduced load time by 35%", "3+ merged PRs").')
+        else:
+            score += 3
+            tips.append('- [Impact] Bullet points mein measurable numbers missing hain (%, users, PR count, latency).')
 
-        score = min(score, 100)
-        feedback = '\n'.join(tips) if tips else '- Bahut badhiya! Resume ATS-friendly lag raha hai. Target job description ke hisaab se keywords fine-tune karte raho.'
+        # D. Action Verbs (10 pts)
+        verbs = ['built', 'developed', 'implemented', 'designed', 'optimized', 'deployed', 'reduced', 'improved', 'automated', 'created', 'integrated', 'engineered']
+        matched_verbs = [v for v in verbs if re.search(rf'\b{v}\b', lower)]
+        if len(matched_verbs) >= 5:
+            score += 10
+        elif len(matched_verbs) >= 3:
+            score += 6
+            tips.append('- [Writing] Aur strong action verbs use karo (e.g., Deployed, Optimized, Engineered, Automated).')
+        else:
+            score += 2
+            tips.append('- [Writing] Kam action verbs hain. Har bullet point action verb se start karo.')
+
+        # E. Length / Density (10 pts)
+        if 300 <= word_count <= 750:
+            score += 10
+        elif 180 <= word_count < 300:
+            score += 6
+            tips.append(f'- [Length] Resume thoda short hai ({word_count} words). Ideal 1-page range 300-750 words hai.')
+        elif word_count > 750:
+            score += 6
+            tips.append(f'- [Length] Resume thoda lamba hai ({word_count} words). Crisp aur relevant rakho.')
+        else:
+            score += 2
+            tips.append(f'- [Length] Resume bahut chhota hai ({word_count} words). Projects aur experience detail karo.')
+
+        # F. Role-Specific Keyword Matching (30 pts)
+        role_map = {
+            'python': ['python', 'django', 'flask', 'fastapi', 'sql', 'postgresql', 'rest api', 'docker', 'git', 'pytest', 'unit testing'],
+            'full stack': ['javascript', 'react', 'node.js', 'express', 'sql', 'postgresql', 'mongodb', 'rest api', 'html', 'css', 'docker', 'git'],
+            'frontend': ['html', 'css', 'javascript', 'typescript', 'react', 'next.js', 'tailwind', 'responsive', 'git', 'rest api'],
+            'backend': ['python', 'node.js', 'sql', 'postgresql', 'mongodb', 'rest api', 'docker', 'redis', 'linux', 'aws', 'system design'],
+            'data': ['python', 'sql', 'pandas', 'numpy', 'machine learning', 'matplotlib', 'statistics', 'jupyter', 'scikit-learn'],
+        }
+        r_low = target_role.lower()
+        target_kws = None
+        for k, v in role_map.items():
+            if k in r_low:
+                target_kws = v
+                break
+
+        if target_kws:
+            matched_kws = [kw for kw in target_kws if kw in lower]
+            missing_kws = [kw for kw in target_kws if kw not in lower]
+            role_score = int(round((len(matched_kws) / len(target_kws)) * 30))
+            score += role_score
+            if missing_kws:
+                tips.append(f'- [Missing Keywords for "{target_role}"]: {", ".join(missing_kws)}')
+        else:
+            # No specific target role given -> evaluate depth of detected skills
+            depth_score = min(len(detected_skills) * 2, 24)
+            score += depth_score
+            if not target_role:
+                tips.append('- [Tip] Exact ATS score ke liye upar "Target Role" field bharo (e.g., Python Developer, Full Stack).')
+
+        score = max(0, min(score, 100))
+
+        # 3. Optional Gemini AI Deep Critique (only if GEMINI_API_KEY is configured)
+        ai_note = ''
+        api_key = os.getenv('GEMINI_API_KEY')
+        if api_key:
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=api_key)
+                model = genai.GenerativeModel('gemini-1.5-flash')
+                prompt = (
+                    f"Act as a strict senior technical recruiter. Target role: {target_role or 'Software Developer'}. "
+                    "In 3 concise bullet points (max 15 words each), list the biggest real weaknesses in this resume text:\n"
+                    + text_clean[:3500]
+                )
+                resp = model.generate_content(prompt)
+                if resp and resp.text:
+                    ai_note = '\n\nAI Recruiter Review:\n' + resp.text.strip()
+            except Exception:
+                ai_note = ''
+
+        feedback = ('\n'.join(tips) if tips else '- Resume strong aur ATS-ready hai! Har job description ke hisaab se keywords tweak karte rehna.') + ai_note
 
         analysis = {
             'score': score,
