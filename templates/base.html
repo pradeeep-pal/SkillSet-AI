@@ -108,6 +108,7 @@
 <body>
   <div class="app-wrapper">
     <!-- Sidebar -->
+    {% if current_user.is_authenticated %}
     <aside class="sidebar">
       <a href="{{ url_for('main.dashboard') }}" class="brand">
         <span class="brand-icon"><i class="bi bi-cpu"></i></span>
@@ -128,7 +129,14 @@
           <i class="bi bi-bar-chart-line"></i> Skill Gap
         </a>
         <a href="{{ url_for('main.roadmap') }}" class="nav-link-custom {% if request.endpoint == 'main.roadmap' %}active{% endif %}">
+<<<<<<< HEAD
           <i class="bi bi-map"></i> Roadmap
+=======
+          <i class="bi bi-signpost-split"></i> Roadmap
+        </a>
+        <a href="{{ url_for('main.profile') }}" class="nav-link-custom {% if request.endpoint == 'main.profile' %}active{% endif %}">
+          <i class="bi bi-person-circle"></i> Profile
+>>>>>>> dark-premium-dashboard
         </a>
       </nav>
 
@@ -146,16 +154,21 @@
         </button>
       </div>
 
+<<<<<<< HEAD
       <!-- Profile & Logout -->
       <div class="d-flex flex-column gap-1">
         <a href="{{ url_for('main.profile') }}" class="nav-link-custom {% if request.endpoint == 'main.profile' %}active{% endif %}">
           <i class="bi bi-person-circle"></i> Profile
         </a>
         <a href="{{ url_for('main.logout') }}" class="nav-link-custom text-danger">
+=======
+        <a href="{{ url_for('main.logout') }}" class="nav-link-custom text-danger justify-content-center">
+>>>>>>> dark-premium-dashboard
           <i class="bi bi-box-arrow-right"></i> Logout
         </a>
       </div>
     </aside>
+    {% endif %}
 
     <!-- Main Content -->
     <main class="main-content">
