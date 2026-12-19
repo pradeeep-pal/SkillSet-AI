@@ -1,4 +1,5 @@
-﻿import random
+import re
+import random
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import login_user, logout_user, login_required, current_user
 from models import db, User
@@ -144,7 +145,111 @@ def roadmap():
 @main_bp.route('/resume', methods=['GET', 'POST'])
 @login_required
 def resume():
-    return render_template('resume.html')
+    analysis = None
+    if request.method == 'POST':
+        file = request.files.get('resume')
+        target_role = (request.form.get('target_role') or '').strip()
+
+        if not file or not file.filename:
+            flash('Please upload a PDF or TXT resume file.', 'warning')
+            return render_template('resume.html', analysis=None)
+
+        text = ''
+        filename = file.filename.lower()
+        try:
+            if filename.endswith('.pdf'):
+                from pypdf import PdfReader
+                reader = PdfReader(file)
+                text = '\n'.join((page.extract_text() or '') for page in reader.pages)
+            elif filename.endswith('.txt'):
+                text = file.read().decode('utf-8', errors='ignore')
+            else:
+                flash('Currently PDF and TXT formats are supported.', 'warning')
+                return render_template('resume.html', analysis=None)
+        except Exception as e:
+            flash(f'Could not read resume file: {e}', 'danger')
+            return render_template('resume.html', analysis=None)
+
+        text_clean = text.strip()
+        if not text_clean:
+            flash('Could not extract text from this file. Please upload a text-based PDF.', 'warning')
+            return render_template('resume.html', analysis=None)
+
+        lower = text_clean.lower()
+
+        # 1. Detect skills
+        skill_keywords = [
+            'Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'HTML', 'CSS',
+            'SQL', 'MySQL', 'PostgreSQL', 'MongoDB', 'Flask', 'Django', 'React',
+            'Node.js', 'Express', 'Git', 'GitHub', 'Docker', 'AWS', 'Linux',
+            'Machine Learning', 'Data Science', 'Pandas', 'NumPy', 'OpenCV',
+            'MediaPipe', 'REST API', 'Bootstrap', 'Tailwind'
+        ]
+        detected_skills = [s for s in skill_keywords if s.lower() in lower]
+
+        # 2. Calculate ATS Score & find missing items
+        score = 20
+        tips = []
+
+        if '@' in text_clean:
+            score += 10
+        else:
+            tips.append('- Email address missing: Top header mein professional email add karo.')
+
+        if re.search(r'\d{10}', text_clean):
+            score += 5
+        else:
+            tips.append('- Phone number missing: 10-digit contact number add karo.')
+
+        if 'linkedin' in lower or 'github' in lower:
+            score += 10
+        else:
+            tips.append('- Profile links missing: GitHub aur LinkedIn links add karo.')
+
+        if 'education' in lower or 'bca' in lower or 'b.tech' in lower or 'university' in lower:
+            score += 10
+        else:
+            tips.append('- Education section clearly heading ke saath add karo.')
+
+        if 'project' in lower:
+            score += 15
+        else:
+            tips.append('- Projects section add karo with tech stack aur short bullet points.')
+
+        if 'experience' in lower or 'internship' in lower or 'open source' in lower:
+            score += 10
+        else:
+            tips.append('- Experience / Internship / Open Source contributions mention karo.')
+
+        skill_bonus = min(len(detected_skills) * 2, 15)
+        score += skill_bonus
+        if len(detected_skills) < 5:
+            tips.append('- Kam technical skills detect hue: Languages, frameworks aur tools clearly list karo.')
+
+        if re.search(r'\b(built|developed|implemented|created|improved|reduced|increased)\b', lower):
+            score += 5
+        else:
+            tips.append('- Strong action verbs use karo (e.g., Built, Developed, Improved, Optimized).')
+
+        if target_role:
+            role_words = [w for w in target_role.lower().split() if len(w) > 2]
+            matched = [w for w in role_words if w in lower]
+            if not matched:
+                tips.append(f'- Target role "{target_role}" se related keywords resume mein add karo.')
+
+        if len(text_clean.split()) < 120:
+            tips.append('- Resume bahut short lag raha hai: Apne projects ke impact aur metrics (numbers) add karo.')
+
+        score = min(score, 100)
+        feedback = '\n'.join(tips) if tips else '- Bahut badhiya! Resume ATS-friendly lag raha hai. Target job description ke hisaab se keywords fine-tune karte raho.'
+
+        analysis = {
+            'score': score,
+            'skills': detected_skills,
+            'feedback': feedback,
+        }
+
+    return render_template('resume.html', analysis=analysis)
 
 
 @main_bp.route('/insights')
