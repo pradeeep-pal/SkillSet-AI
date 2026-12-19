@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 import random
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
@@ -152,14 +152,31 @@ def advisor():
                 try:
                     import google.generativeai as genai
                     genai.configure(api_key=api_key)
-                    model = genai.GenerativeModel('gemini-2.0-flash')
-                    prompt = (
-                        "You are SkillSet-AI Career Advisor. Give a clear, practical, structured answer "
-                        "with short bullet points for the user's career/tech question:\n"
-                        + query
-                    )
-                    resp = model.generate_content(prompt)
-                    advice = resp.text.strip() if resp and resp.text else 'AI se response nahi mila. Dobara try karo.'
+
+                    # Automatically pick the first available Gemini model that supports generateContent
+                    model_name = None
+                    for m in genai.list_models():
+                        if 'generateContent' in (m.supported_generation_methods or []):
+                            if 'flash' in m.name.lower() or 'pro' in m.name.lower():
+                                model_name = m.name
+                                break
+                    if not model_name:
+                        for m in genai.list_models():
+                            if 'generateContent' in (m.supported_generation_methods or []):
+                                model_name = m.name
+                                break
+
+                    if not model_name:
+                        advice = 'No supported Gemini model found for this API key.'
+                    else:
+                        model = genai.GenerativeModel(model_name)
+                        prompt = (
+                            "You are SkillSet-AI Career Advisor. Give a clear, practical, structured answer "
+                            "with short bullet points for the user's career/tech question:\n"
+                            + query
+                        )
+                        resp = model.generate_content(prompt)
+                        advice = resp.text.strip() if resp and resp.text else 'AI se response nahi mila. Dobara try karo.'
                 except Exception as e:
                     advice = f'AI Error: {e}'
     return render_template('advisor.html', advice=advice)
