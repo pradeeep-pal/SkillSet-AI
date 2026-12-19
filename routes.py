@@ -145,7 +145,23 @@ def advisor():
     if request.method == 'POST':
         query = request.form.get('query', '').strip()
         if query:
-            advice = f"AI Advisor response for: '{query}'\n(Connect your Gemini API key in routes.py to get live AI responses.)"
+            api_key = os.getenv('GEMINI_API_KEY')
+            if not api_key:
+                advice = 'GEMINI_API_KEY Railway Variables mein set nahi hai. Please API key add karo.'
+            else:
+                try:
+                    import google.generativeai as genai
+                    genai.configure(api_key=api_key)
+                    model = genai.GenerativeModel('gemini-1.5-flash')
+                    prompt = (
+                        "You are SkillSet-AI Career Advisor. Give a clear, practical, structured answer "
+                        "with short bullet points for the user's career/tech question:\n"
+                        + query
+                    )
+                    resp = model.generate_content(prompt)
+                    advice = resp.text.strip() if resp and resp.text else 'AI se response nahi mila. Dobara try karo.'
+                except Exception as e:
+                    advice = f'AI Error: {e}'
     return render_template('advisor.html', advice=advice)
 
 
