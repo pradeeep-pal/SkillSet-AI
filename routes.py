@@ -101,7 +101,25 @@ def logout():
 @main_bp.route('/dashboard')
 @login_required
 def dashboard():
-    return render_template('dashboard.html')
+    raw_skills = getattr(current_user, 'skills', '') or ''
+    skills_list = [s.strip() for s in raw_skills.split(',') if s.strip()]
+    total_skills = len(skills_list)
+
+    tasks_done = 0
+    total_tasks = 0
+    tasks_pct = 0
+    learning_progress = min(total_skills * 10, 100) if total_skills else 0
+    skill_scores = [0, 0, 0, 0]
+
+    return render_template(
+        'dashboard.html',
+        tasks_done=tasks_done,
+        total_tasks=total_tasks,
+        tasks_pct=tasks_pct,
+        total_skills=total_skills,
+        learning_progress=learning_progress,
+        skill_scores=skill_scores,
+    )
 
 
 @main_bp.route('/profile', methods=['GET', 'POST'])
