@@ -168,7 +168,57 @@ def advisor():
 @main_bp.route('/skill-gap', methods=['GET', 'POST'])
 @login_required
 def skill_gap():
-    return render_template('skill_gap.html')
+    target_role = ''
+    current_skills = ''
+    matched_skills = []
+    missing_skills = []
+    match_score = None
+
+    if request.method == 'POST':
+        target_role = request.form.get('target_role', '').strip()
+        current_skills = request.form.get('current_skills', '').strip()
+
+        if not target_role or not current_skills:
+            flash('Please enter both your target role and current skills.', 'warning')
+        else:
+            api_key = os.getenv('GEMINI_API_KEY', '').strip()
+            if api_key:
+                try:
+                    import json
+                    import google.generativeai as genai
+                    genai.configure(api_key=api_key)
+                    model = genai.GenerativeModel('models/gemini-3.5-flash-lite')
+                    prompt = (
+                        f"You are SkillSet-AI Skill Gap Analyzer.\n"
+                        f"Target Role: {target_role}\n"
+                        f"Current Skills: {current_skills}\n\n"
+                        "Return ONLY valid JSON (no markdown, no extra text) with these exact keys:\n"
+                        '{"match_score": <integer 0-100>, "matched_skills": ["..."], "missing_skills": ["..."]}\n'
+                        "Keep matched_skills and missing_skills concise (max 8 items each)."
+                    )
+                    resp = model.generate_content(prompt)
+                    raw = (resp.text or '').strip()
+                    m = re.search(r'\{[\s\S]*\}', raw)
+                    if m:
+                        data = json.loads(m.group(0))
+                        match_score = max(0, min(100, int(data.get('match_score', 0))))
+                        matched_skills = [str(s).strip() for s in data.get('matched_skills', []) if str(s).strip()]
+                        missing_skills = [str(s).strip() for s in data.get('missing_skills', []) if str(s).strip()]
+                except Exception as e:
+                    flash(f'AI Error: {e}', 'danger')
+            else:
+                flash('GEMINI_API_KEY Railway Variables mein set nahi hai.', 'warning')
+
+    kwargs = {
+        'target_role': target_role,
+        'current_skills': current_skills,
+        'matched_skills': matched_skills,
+        'missing_skills': missing_skills,
+    }
+    if match_score is not None:
+        kwargs['match_score'] = match_score
+
+    return render_template('skill_gap.html', **kwargs)
 
 
 @main_bp.route('/roadmap', methods=['GET', 'POST'])
