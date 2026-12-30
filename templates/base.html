@@ -324,23 +324,36 @@
               <span>Priority support &amp; cancel anytime</span>
             </li>
           </ul>
-         <!-- Payment QR Code Section -->
+        <!-- Payment QR Code Section -->
           <div class="text-center my-3 p-3 rounded" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
             <h6 class="text-white mb-2">Scan &amp; Pay ₹99 (UPI)</h6>
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi%3A%2F%2Fpay%3Fpa%3D7905626181%40pthdfc%26pn%3DSkillSet-AI%26am%3D99%26cu%3DINR"
                  alt="UPI Payment QR Code ₹99"
                  class="img-fluid rounded"
                  style="max-width: 200px; background: #fff; padding: 8px;">
+
+            <!-- Direct UPI App Open Button (Mobile ke liye) -->
+            <div class="mt-3">
+              <a href="upi://pay?pa=7905626181@pthdfc&pn=SkillSet-AI&am=99&cu=INR"
+                 class="btn btn-outline-info btn-sm w-100 fw-semibold">
+                Open Paytm / GPay / PhonePe (₹99)
+              </a>
+            </div>
+
             <p class="text-muted small mt-2 mb-0">
-              After payment, share the screenshot or UTR number.
+              After payment, click "I Have Paid ₹99" below.
             </p>
           </div>
+
           <button type="button"
                   class="btn upgrade-btn w-100 fw-semibold py-2 fs-6"
-                  onclick="alert('Thank you! Your Pro Plan will be activated once your payment is verified.')"
-                  data-bs-dismiss="modal">
+                  onclick="document.getElementById('paidSuccessMsg').classList.remove('d-none'); this.disabled = true; this.innerText = 'Verification Pending...';">
             I Have Paid ₹99
           </button>
+
+          <div id="paidSuccessMsg" class="alert alert-success mt-3 mb-0 small d-none" role="alert">
+            Thank you! Your Pro Plan will be activated once your payment is verified.
+          </div>
 
           <p class="text-center text-secondary mt-3 mb-0" style="font-size: 0.78rem;">
             <i class="bi bi-shield-lock me-1"></i>Secure payment via UPI / Card (₹99 INR)
