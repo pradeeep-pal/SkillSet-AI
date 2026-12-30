@@ -1,4 +1,4 @@
-﻿import os
+import os
 import re
 import random
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
@@ -410,7 +410,7 @@ def resume():
 def insights():
     return render_template('insights.html')
 
-@main.route("/settings", methods=["GET", "POST"])
+@main_bp.route("/settings", methods=["GET", "POST"])
 def settings():
     message = None
     if request.method == "POST":
