@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="text-white mb-1">Settings</h3>
+      <p class="text-muted small mb-0">Manage your SkillSet-AI profile and preferences</p>
+    </div>
+  </div>
+
+  {% if message %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- Profile Settings -->
+    <div class="col-lg-8">
+      <div class="card p-4" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;">
+        <h5 class="text-white mb-3">Profile Information</h5>
+        <form method="POST" action="{{ url_for('settings') }}">
+          <div class="mb-3">
+            <label class="form-label text-light small">Full Name</label>
+            <input type="text"
+                   name="full_name"
+                   class="form-control bg-dark text-white border-secondary"
+                   placeholder="Enter your name"
+                   value="{{ session.get('full_name', '') }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label text-light small">Email Address</label>
+            <input type="email"
+                   name="email"
+                   class="form-control bg-dark text-white border-secondary"
+                   placeholder="you@example.com"
+                   value="{{ session.get('email', '') }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label text-light small">Target Career Role</label>
+            <input type="text"
+                   name="target_role"
+                   class="form-control bg-dark text-white border-secondary"
+                   placeholder="e.g. Full-Stack Developer, Data Analyst"
+                   value="{{ session.get('target_role', '') }}">
+          </div>
+
+          <button type="submit" class="btn upgrade-btn px-4 fw-semibold">
+            Save Changes
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Subscription Card -->
+    <div class="col-lg-4">
+      <div class="card p-4 h-100" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;">
+        <h5 class="text-white mb-2">Subscription Plan</h5>
+        <p class="text-muted small mb-3">Current Plan: <span class="badge bg-secondary">Free</span></p>
+        <p class="text-light small">Upgrade to <strong>SkillSet-AI Pro (₹99/month)</strong> for unlimited AI advisor chats and advanced resume analysis.</p>
+        <button type="button"
+                class="btn upgrade-btn w-100 mt-auto fw-semibold"
+                data-bs-toggle="modal"
+                data-bs-target="#upgradeModal">
+          Upgrade to Pro — ₹99
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

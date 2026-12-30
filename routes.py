@@ -1,4 +1,4 @@
-import os
+﻿import os
 import re
 import random
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
@@ -410,3 +410,12 @@ def resume():
 def insights():
     return render_template('insights.html')
 
+@main.route("/settings", methods=["GET", "POST"])
+def settings():
+    message = None
+    if request.method == "POST":
+        session["full_name"] = request.form.get("full_name", "").strip()
+        session["email"] = request.form.get("email", "").strip()
+        session["target_role"] = request.form.get("target_role", "").strip()
+        message = "Settings saved successfully!"
+    return render_template("settings.html", message=message)

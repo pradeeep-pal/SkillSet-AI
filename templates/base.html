@@ -206,7 +206,9 @@
         <span class="brand-icon"><i class="bi bi-cpu"></i></span>
         <span>SkillSet-AI</span>
       </a>
-
+<a href="{{ url_for('main.settings') }}" class="nav-link-custom {% if request.endpoint == 'main.settings' %}active{% endif %}">
+          <i class="bi bi-gear"></i> Settings
+        </a>
       <nav class="d-flex flex-column mb-4">
         <a href="{{ url_for('main.dashboard') }}" class="nav-link-custom {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
           <i class="bi bi-grid-1x2"></i> Dashboard
